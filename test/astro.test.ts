@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { signWebhook } from '@exponentialcms/client';
-import { cacheTagHeader, exponentialLoader, exponentialWebhookEndpoint, type LoaderContext } from '../src/index.js';
+import { CacheTagOverflowError, ExponentialGraphQLError, signWebhook } from '@exponentialcms/client';
+import { applyCacheTagHeaders, cacheTagHeader, exponentialLoader, exponentialWebhookEndpoint, type LoaderContext } from '../src/index.js';
 
 function store(): LoaderContext['store'] & { entries: Map<string, unknown> } {
   const entries = new Map<string, unknown>([['999', { stale: true }]]);
@@ -90,4 +90,69 @@ test('a selection with $ is kept as written, a content without a location is lef
   assert.match(calls[0] ?? '', /name\(x: "\$&\$'"\)/);
   assert.deepEqual([...s.entries.keys()], ['16']);
   assert.match(warnings[0] ?? '', /content 5 has no location/);
+});
+
+test('the tag header follows the CDN: separator, prefix, character check, length limit', () => {
+  const results = [{ cacheTags: ['ez-all', 'c1'] }, { cacheTags: ['c1', 'l2', 'bad tag'] }];
+  assert.deepEqual(cacheTagHeader(results), { 'Cache-Tag': 'ez-all,c1,l2' });
+  // Fastly's Surrogate-Key is space-separated, by name (as before) and by cdn
+  assert.deepEqual(cacheTagHeader(results, 'Surrogate-Key'), { 'Surrogate-Key': 'ez-all c1 l2' });
+  assert.deepEqual(cacheTagHeader(results, { cdn: 'fastly', prefix: 'blog-' }), { 'Surrogate-Key': 'blog-ez-all blog-c1 blog-l2' });
+  assert.deepEqual(cacheTagHeader(results, { cdn: 'netlify', name: 'X-Tags' }), { 'X-Tags': 'ez-all,c1,l2' });
+  assert.deepEqual(cacheTagHeader([{ cacheTags: [] }]), {});
+  assert.throws(() => cacheTagHeader(results, { prefix: 'a b' }), TypeError);
+  const many = [{ cacheTags: Array.from({ length: 4000 }, (_, i) => `c${i}`) }];
+  assert.throws(() => cacheTagHeader(many), CacheTagOverflowError);
+});
+
+test('applyCacheTagHeaders never tags a private, cookie-setting or failed response', () => {
+  const results = [{ cacheTags: ['c1', 'l2'] }];
+  const open = new Headers({ 'Cache-Control': 'public, s-maxage=300' });
+  assert.equal(applyCacheTagHeaders(open, results, { cdn: 'cloudflare' }), 'tagged');
+  assert.equal(open.get('Cache-Tag'), 'c1,l2');
+  const draft = new Headers({ 'Cache-Control': 'public, s-maxage=300', 'Set-Cookie': 'exp_preview=x' });
+  assert.equal(applyCacheTagHeaders(draft, results, { cdn: 'cloudflare' }), 'private');
+  assert.equal(draft.get('Cache-Tag'), null);
+  assert.equal(draft.get('Vary'), 'Cookie');
+  const personal = new Headers({ 'Cache-Control': 'private' });
+  assert.equal(applyCacheTagHeaders(personal, results), 'private');
+  assert.equal(applyCacheTagHeaders(new Headers(), results, { status: 404 }), 'skipped');
+});
+
+test('the loader passes its signal to every request, and an abort deletes nothing', async () => {
+  const controller = new AbortController();
+  const seen: (AbortSignal | undefined)[] = [];
+  const client = {
+    request: async <T>(_q: string, _v?: Record<string, unknown>, o?: { signal?: AbortSignal }) => {
+      seen.push(o?.signal);
+      controller.abort();
+      return { children: { pageInfo: { hasNextPage: true, endCursor: 'c1' }, nodes: [] } } as T;
+    },
+  };
+  const s = store();
+  await assert.rejects(exponentialLoader({ client, parentId: 2, selection: 'name', signal: controller.signal }).load({ store: s, logger: { info: () => undefined, warn: () => undefined } }));
+  assert.equal(seen[0], controller.signal);
+  assert.equal(seen.length, 1, 'no request after the abort');
+  assert.ok(s.entries.has('999'), 'nothing deleted');
+});
+
+test('a page refused as too complex is asked again with half the size', async () => {
+  const sizes: number[] = [];
+  const warnings: string[] = [];
+  const client = {
+    request: async <T>(_q: string, v?: Record<string, unknown>) => {
+      const first = Number(v?.['first']);
+      sizes.push(first);
+      if (first > 25) throw new ExponentialGraphQLError([{ message: 'The query has a complexity of 4002; at most 1000 is allowed.', extensions: { code: 'COMPLEXITY_LIMIT' } }], null);
+      return { children: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: [{ id: 1, remoteId: 'r', modified: 'm', location: { id: 11 } }] } } as T;
+    },
+  };
+  const s = store();
+  await exponentialLoader({ client, parentId: 2, selection: 'name' }).load({ store: s, logger: { info: () => undefined, warn: (m) => void warnings.push(m) } });
+  assert.deepEqual(sizes, [100, 50, 25]);
+  assert.equal(warnings.length, 2);
+  assert.deepEqual([...s.entries.keys()], ['11']);
+  // other errors are not retried
+  const failing = { request: async <T>(): Promise<T> => { throw new ExponentialGraphQLError([{ message: 'no', extensions: { code: 'FORBIDDEN' } }], null); } };
+  await assert.rejects(exponentialLoader({ client: failing, parentId: 2, selection: 'name' }).load({ store: store(), logger: { info: () => undefined, warn: () => undefined } }));
 });

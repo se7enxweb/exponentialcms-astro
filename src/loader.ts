@@ -69,6 +69,7 @@ export interface LoaderContext {
  *   pageSize: 100,                  // per request (default 100)
  *   language: 'ger-DE',             // a translation (default: the siteaccess's)
  *   maxPages: 10_000,               // a longer walk throws (default 10 000)
+ *   signal: AbortSignal.timeout(120_000), // cancels the walk (it then throws and deletes nothing)
  * };
  * ```
  */
@@ -81,11 +82,17 @@ export interface ExponentialLoaderOptions {
   depth?: number;
   /** The fields of each content (id, modified and remoteId are always read). */
   selection: string;
-  /** At most this many per request (pages are read with cursors until the end). Default 100. */
+  /**
+   * At most this many per request (pages are read with cursors until the end). Default 100. When the server refuses a
+   * page as too complex (`COMPLEXITY_LIMIT`, a rich selection times a large page), the page is asked again with half
+   * the size, down to 1, and the walk goes on with the smaller size.
+   */
   pageSize?: number;
   language?: string;
   /** A walk of more pages than this throws (and deletes nothing). Default 10000. */
   maxPages?: number;
+  /** Cancels the walk: every request gets it, and an abort throws and deletes nothing. */
+  signal?: AbortSignal;
 }
 
 /**
@@ -104,6 +111,11 @@ export interface ExponentialLoaderOptions {
 export interface AstroLoader {
   name: string;
   load(context: LoaderContext): Promise<void>;
+}
+
+function isComplexityLimit(error: unknown): boolean {
+  const codes = (error as { codes?: unknown } | null)?.codes;
+  return Array.isArray(codes) && codes.includes('COMPLEXITY_LIMIT');
 }
 
 const QUERY = `query ExponentialAstroLoader($parentId: Int!, $classes: [String!], $depth: Int, $first: Int, $after: String, $language: String) {
@@ -127,8 +139,8 @@ interface Page {
  * stores one entry per node: its id is the node id as a string, its data every field read (`id`, `remoteId`,
  * `modified`, `location` and the `selection`), its digest a digest of those fields. An entry whose digest did not
  * change is neither parsed nor stored again. After a complete walk, entries that were not seen are deleted. A walk
- * that does not reach the end (a missing or repeated cursor, more than `maxPages` pages, a failed request) throws and
- * deletes nothing. A node without a location is left out with a warning.
+ * that does not reach the end (a missing or repeated cursor, more than `maxPages` pages, a failed request, an aborted
+ * `signal`) throws and deletes nothing. A page the server refuses as too complex is asked again with half the page size. A node without a location is left out with a warning.
  *
  * @param options - See {@link ExponentialLoaderOptions}.
  * @returns An {@link AstroLoader} named `exponential`.
@@ -174,12 +186,26 @@ export function exponentialLoader(options: ExponentialLoaderOptions): AstroLoade
       const cursors = new Set<string>();
       let after: string | null = null;
       let pages = 0;
+      let pageSize = Math.max(1, Math.floor(options.pageSize ?? 100));
+      const signal = options.signal;
       for (;;) {
-        const variables: Record<string, unknown> = { parentId: options.parentId, depth: options.depth ?? 1, first: options.pageSize ?? 100 };
+        signal?.throwIfAborted();
+        const variables: Record<string, unknown> = { parentId: options.parentId, depth: options.depth ?? 1, first: pageSize };
         if (options.classes) variables['classes'] = options.classes;
         if (options.language) variables['language'] = options.language;
         if (after) variables['after'] = after;
-        const page: Page = await options.client.request<Page>(query, variables);
+        let page: Page;
+        try {
+          page = await options.client.request<Page>(query, variables, signal ? { signal } : {});
+        } catch (error) {
+          // a page too complex for the server: the same page again, half the size (the cursor stays valid)
+          if (pageSize > 1 && isComplexityLimit(error)) {
+            pageSize = Math.max(1, Math.floor(pageSize / 2));
+            context.logger.warn(`exponential: the page was too complex for the server, asking for ${pageSize} at a time`);
+            continue;
+          }
+          throw error;
+        }
         pages++;
         for (const node of page.children.nodes) {
           if (!node.location || typeof node.location.id !== 'number') {

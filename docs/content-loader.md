@@ -131,6 +131,6 @@ export const collections = {
 |---|---|---|
 | items per request | 100 | the server's `MaxListLimit` |
 | requests per walk | `maxPages` (10 000), so at most about a million items | the loader |
-| query complexity | the selection's fields times `pageSize` must stay under `MaxComplexity` (1000) | the server: lower `pageSize` for rich selections |
+| query complexity | the selection's fields times `pageSize` must stay under `MaxComplexity` (1000) | the server; the loader halves the page size on `COMPLEXITY_LIMIT` (down to 1) and goes on |
 | one language per loader | | the `language` option |
-| no cancellation | a walk cannot be aborted from Astro | the loader passes no signal |
+| cancelling | pass `signal`: every request gets it, an abort throws and deletes nothing | the `signal` option |

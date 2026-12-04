@@ -29,9 +29,10 @@ exponentialLoader({
 | `selection` | `string` | (required) | GraphQL fields read for each node, pasted into the query after `id remoteId modified location { id }`. Inline fragments, aliases and arguments are allowed; unbalanced braces, `#` comments and `"""` block strings throw `TypeError` at once. |
 | `classes` | `string[]` | every class | Only content of these class identifiers (`children(classes:)`). Unknown identifiers are ignored by the server. |
 | `depth` | `number` | `1` | `1`: the direct children; `2` and more: the subtree that deep. |
-| `pageSize` | `number` | `100` | Items per request (`first`). The server lowers anything above `MaxListLimit` (100). |
+| `pageSize` | `number` | `100` | Items per request (`first`). The server lowers anything above `MaxListLimit` (100). A page refused with `COMPLEXITY_LIMIT` is asked again with half the size (down to 1), with a warning, and the walk goes on with that size. |
 | `language` | `string` | the siteaccess's first language the content has | Exponential locale code, `ger-DE`. Content without that translation is read in the siteaccess's language. |
 | `maxPages` | `number` | `10000` | A walk needing more requests throws (and deletes nothing). A guard against a server that never ends a list. |
+| `signal` | `AbortSignal` | none | Cancels the walk: every request gets it; an abort throws and deletes nothing. |
 
 Fixed by the package (not options): the query's name `ExponentialAstroLoader`, sorting `PATH ASC`, and the loader's
 `name` `exponential`.
@@ -73,7 +74,7 @@ Astro 5 passes all of them. Pass your own only in tests or when running the load
 | `onEvent` | `(event, { name, tags, delivery }) => void \| Promise<void>` | none | Called after `invalidate`. |
 | `toleranceSeconds` | `number` | `300` | The replay window of the timestamp check. |
 | `rememberDeliveries` | `number` | `1000` | Delivery ids remembered per server process to answer repeats with 200. |
-| `maxBodyBytes` | `number` | `1048576` | The largest body read (413 beyond). Needs a current `@exponentialcms/client`; older clients ignore it. |
+| `maxBodyBytes` | `number` | `1048576` | The largest body read (413 beyond); the signature is checked over the raw bytes. |
 
 ```ts
 import { exponentialWebhookEndpoint } from '@exponentialcms/astro';
@@ -87,12 +88,42 @@ export const POST = exponentialWebhookEndpoint({
 });
 ```
 
-## `cacheTagHeader(results, name?)`
+## `cacheTagHeader(results, options?)`
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `results` | `{ cacheTags: string[] }[]` | (required) | Results of `client.execute()` (or anything with `cacheTags`). |
-| `name` | `string` | `Cache-Tag` | The header name: `Cache-Tag` (Cloudflare), `Netlify-Cache-Tag`, `Edge-Cache-Tag` (Akamai). Values are always joined with commas. |
+| `options` | `string \| CacheTagHeaderOptions` | `Cache-Tag` | A header name (as in earlier versions: its CDN's rules apply), or the options below. |
+
+`CacheTagHeaderOptions`:
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `cdn` | `'cloudflare' \| 'fastly' \| 'netlify' \| 'akamai' \| 'exponential'` | from `name`, else `cloudflare` | The CDN's rules: separator (space for Fastly, comma for the others) and longest tag (128 for Akamai, 1024 for the others). |
+| `name` | `string` | the CDN's header | The header name to write. |
+| `prefix` | `string` | `''` | Put in front of every tag; letters, digits, `_ . -` (`TypeError` otherwise). |
+
+More than 16 000 characters of tags throw the client's `CacheTagOverflowError`.
+
+```ts
+import { cacheTagHeader } from '@exponentialcms/astro';
+
+declare const page: { cacheTags: string[] };
+cacheTagHeader([page], { cdn: 'fastly', prefix: 'blog-' }); // { 'Surrogate-Key': 'blog-ez-all blog-c58 ...' }
+```
+
+## `applyCacheTagHeaders(headers, results, options?)`
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `headers` | `Headers` | (required) | The response headers (`Astro.response.headers`), changed in place. Set `Cache-Control` first. |
+| `results` | `{ cacheTags: string[] }[]` | (required) | Results of `client.execute()`. |
+| `options.cdn` | `CdnName` | `exponential` | The CDN whose tag header is written. |
+| `options.prefix` | `string` | `''` | Put in front of every tag. |
+| `options.status` | `number` | `200` | The response status; only 2xx is tagged. |
+| `options.overflowCacheControl` | `string` | `no-store` | `Cache-Control` when the tags do not fit one header. |
+
+It returns `tagged`, `private`, `skipped` or `overflow`.
 
 ## Environment variables
 

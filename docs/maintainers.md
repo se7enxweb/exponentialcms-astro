@@ -16,7 +16,8 @@ npm run lint && npm run typecheck && npm test && npm run build && npm run docs:c
 src/
   index.ts      the public API (6 exports)
   loader.ts     exponentialLoader, LoaderContext, ExponentialLoaderOptions, AstroLoader
-  endpoint.ts   exponentialWebhookEndpoint (the client's receiver as an Astro handler), cacheTagHeader
+  endpoint.ts   exponentialWebhookEndpoint (the client's receiver as an Astro handler), cacheTagHeader and
+                applyCacheTagHeaders (on the client's cdnCacheTagHeaders and applyCacheTags)
 test/           unit tests (node:test) with fake clients and stores
 contract/       the loader against a real demo site (EXPONENTIAL_CONTRACT_URL)
 examples/       runnable examples; _mock/ holds the mock site and the Astro stand-ins

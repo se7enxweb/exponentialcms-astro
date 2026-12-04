@@ -22,7 +22,7 @@ async function delivery(id: string, event: Record<string, unknown>): Promise<Req
 // Astro calls the handler with its APIContext; the endpoint reads only `request`
 const published = await POST({ request: await delivery('d1', { event: 'publish', objectId: 312, nodeIds: [868], parentNodeIds: [556] }) });
 assert.equal(published.status, 204);
-assert.deepEqual(purged[0], ['c312', 'l868', 'pl556', 'l556']);
+assert.deepEqual(purged[0], ['c312', 'l868', 'pl556', 'l556', 'p556', 'dq']);
 
 const again = await POST({ request: await delivery('d1', { event: 'publish', objectId: 312 }) });
 assert.equal(again.status, 200, 'a repeated delivery');

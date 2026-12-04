@@ -18,7 +18,7 @@ console.log(check.node); // null: the node does not exist or is not readable by 
 |---|---|---|
 | the collection is empty | the parent is not readable by the loader's user, `classes` names no existing class, or `depth` is too small | check with the query above; with depth 1 only direct children count |
 | entries are missing | content without a location (warning in the build log), hidden content, content the user may not read | read the warnings; check policies |
-| a build fails: `COMPLEXITY_LIMIT` | `pageSize` times the selection is over 1000 | lower `pageSize` ([performance.md](performance.md#complexity)) |
+| warnings `the page was too complex for the server` | `pageSize` times the selection is over 1000; the loader halved the page size and went on | set a smaller `pageSize` to save the extra requests ([performance.md](performance.md#complexity)) |
 | a build fails: `VALIDATION` | a field name in `selection` is not in the schema (naming style, `_field` suffix, removed attribute) | check the schema; fields of a class need `... on <class>` |
 | a build fails: `repeated the cursor` / `gave no cursor` | a proxy or CDN caches `POST /api/graphql`, or a server bug | exclude the API from caching; report it with the request id |
 | a build fails: `more than N pages` | a very large subtree | raise `maxPages`, or narrow the collection |

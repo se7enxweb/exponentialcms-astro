@@ -39,7 +39,9 @@ fails the build with `ExponentialRateLimitError`. Remedies: larger pages, fewer 
 
 The server refuses queries over `MaxComplexity` (1000), counting a list as `first` times the fields below it. The
 loader always reads 5 fields per node; your selection adds its own. With `pageSize: 100` a selection of more than
-about 5 fields can be refused with `COMPLEXITY_LIMIT`. Lower `pageSize` for rich selections:
+about 5 fields can be refused with `COMPLEXITY_LIMIT`. The loader then asks for the same page again with half the
+size (100, 50, 25 ... down to 1), logs a warning, and goes on with the smaller size, so the build does not fail;
+each refusal costs one request. Set `pageSize` yourself to skip those extra requests:
 
 A rough guide (the exact count depends on the server's rules for each field):
 

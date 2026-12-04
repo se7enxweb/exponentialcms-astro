@@ -39,8 +39,8 @@ content.
 A prerendered endpoint is a file written at build time; it cannot receive `POST` requests.
 
 **Is `cacheTagHeader` the same as the client's `cdnCacheTagHeaders`?**
-No: it only joins tags with commas. The client's helper checks lengths and characters and supports Fastly and
-prefixes.
+It is built on it: the same CDN rules (Fastly's spaces, lengths, characters, prefixes, the 16 000 character limit).
+For a page that may be private, use `applyCacheTagHeaders`, which is built on the client's `applyCacheTags`.
 
 **Which Exponential versions are supported?**
 6.0 and later with the GraphQL API on.

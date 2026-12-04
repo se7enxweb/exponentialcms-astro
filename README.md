@@ -41,7 +41,9 @@ export const POST = exponentialWebhookEndpoint({
 });
 ```
 
-`cacheTagHeader(results)` gives a page the tags of the answers it was made from, for a CDN that purges by tag.
+`cacheTagHeader(results, { cdn })` gives a public page the tags of the answers it was made from, in the format of
+your CDN; `applyCacheTagHeaders(Astro.response.headers, results, { cdn })` tags the response itself and never tags a
+private one.
 
 ## Features
 

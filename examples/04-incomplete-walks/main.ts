@@ -36,3 +36,34 @@ const off = mockSite({ operations: { ExponentialAstroLoader: () => ({ status: 40
 const astro = fakeAstro({ seed: [{ id: '999', data: {} }] });
 await assert.rejects(exponentialLoader({ client: createClient({ url: 'https://cms.example.com', fetch: off.fetch, retry: false }), parentId: 2, selection: 'name' }).load(astro.context), { name: 'ExponentialGraphQLError' });
 assert.equal(astro.entries.has('999'), true);
+
+// a signal cancels the walk: the request in flight is aborted, and nothing is deleted
+const slow = mockSite({ operations: { ExponentialAstroLoader: () => new Promise(() => undefined) } });
+const cancelled = fakeAstro({ seed: [{ id: '999', data: {} }] });
+const controller = new AbortController();
+setTimeout(() => controller.abort(), 20);
+await assert.rejects(
+  exponentialLoader({ client: createClient({ url: 'https://cms.example.com', fetch: slow.fetch, retry: false }), parentId: 2, selection: 'name', signal: controller.signal }).load(cancelled.context),
+  { name: 'ExponentialAbortError' },
+);
+assert.equal(cancelled.entries.has('999'), true);
+
+// a page the server refuses as too complex is asked again with half the size: the walk still completes
+const sizes: number[] = [];
+const strict = mockSite({
+  operations: {
+    ExponentialAstroLoader: (request) => {
+      const first = Number(request.variables?.['first']);
+      sizes.push(first);
+      return first > 25
+        ? { errors: [{ message: `The query has a complexity of ${first * 40}; at most 1000 is allowed.`, extensions: { code: 'COMPLEXITY_LIMIT' } }] }
+        : { data: { children: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: [node(1)] } } };
+    },
+  },
+});
+const rich = fakeAstro();
+await exponentialLoader({ client: createClient({ url: 'https://cms.example.com', fetch: strict.fetch }), parentId: 2, selection: 'name' }).load(rich.context);
+show('page sizes asked:', sizes);
+assert.deepEqual(sizes, [100, 50, 25]);
+assert.equal(rich.logs.filter((l) => l.level === 'warn').length, 2);
+assert.equal(rich.entries.has('501'), true);

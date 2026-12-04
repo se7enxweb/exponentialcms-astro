@@ -37,7 +37,7 @@ Through the client, as `ExponentialGraphQLError` (codes) or `ExponentialHttpErro
 |---|---|
 | `DISABLED` (HTTP 404) | the API is off in the client's siteaccess |
 | `VALIDATION` | the selection names a field the schema does not have (naming style, a removed attribute) |
-| `COMPLEXITY_LIMIT` | `pageSize` times the selection's fields is over `MaxComplexity` (1000): lower `pageSize` |
+| `COMPLEXITY_LIMIT` | `pageSize` times the selection's fields is over `MaxComplexity` (1000); the loader retries the page with half the size, so it reaches you only for a page of 1 |
 | `BAD_USER_INPUT` | a cursor the server did not give (a proxy cached a page), a wrong argument |
 | `RATE_LIMITED` (HTTP 429) | many collections from one address; see [performance.md](performance.md) |
 | `INTERNAL` | a server error; quote the `requestId` |
@@ -68,7 +68,7 @@ A retried page request uses the same cursor, so a retry never skips or repeats e
 | 400 | `not JSON` / `no event (Payload=event is needed)` | the body; the end point must use `Payload=event` |
 | 401 | `missing` / `stale_timestamp` / `bad_signature` | the signature check |
 | 405 | `POST only` | another method |
-| 413 | the limit | a body over `maxBodyBytes` (current clients) |
+| 413 | the limit | a body over `maxBodyBytes` |
 | 500 | Astro's error page | `invalidate` or `onEvent` threw; Exponential retries the delivery |
 
 Making the endpoint throws `TypeError` when `secret` is empty, so an unset environment variable fails as soon as the route module loads, not at the first webhook.

@@ -24,7 +24,7 @@ const loader = exponentialLoader({ client: cms, parentId: 556, selection: 'name 
 | `$` patterns in a selection rewriting the query | the selection is inserted literally |
 | forged or replayed webhooks | the client's receiver: HMAC-SHA-256 in constant time, 300 s timestamp window |
 | a webhook retried by the CMS | duplicate deliveries answered 200 without running `invalidate` (per process) |
-| a huge webhook body | 413 above `maxBodyBytes`, with a current client |
+| a huge webhook body | 413 above `maxBodyBytes`; the signature is checked over the raw bytes |
 
 ## Your part
 
@@ -37,9 +37,8 @@ const loader = exponentialLoader({ client: cms, parentId: 556, selection: 'name 
   together.
 - **Never expose a build hook** directly as the webhook URL: anybody who learns it can trigger builds, and nothing
   checks a signature. Point the webhook at the endpoint, which calls the hook.
-- **Tagged pages must be public.** `cacheTagHeader()` tags whatever you give it. Do not tag pages that depend on a
-  cookie or a preview; use the client's `applyCacheTags()`, which refuses.
-- **Use a current client** for the webhook body limit and raw-byte signature verification.
+- **Tag responses with `applyCacheTagHeaders()`** when a page may be private: it never tags a private, `no-store`
+  or cookie-setting response. `cacheTagHeader()` cannot see the response, so use it for public pages only.
 
 ## Reporting
 

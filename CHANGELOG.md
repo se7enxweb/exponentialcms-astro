@@ -2,6 +2,15 @@
 
 ## 1.0.0 (not released yet)
 
+- Updated: `cacheTagHeader()` follows the CDN's rules through the client's `cdnCacheTagHeaders()`: spaces for Fastly's
+  `Surrogate-Key`, a `prefix`, tags that are not plain names left out, and `CacheTagOverflowError` instead of a header
+  the CDN reads only in part. The header name argument still works.
+- Added: `applyCacheTagHeaders()`, which tags `Astro.response.headers` and never tags a private, `no-store`,
+  cookie-setting or non-2xx response.
+- Updated: the content loader takes a `signal` that cancels the walk, and asks a page the server refuses as too
+  complex (`COMPLEXITY_LIMIT`) again with half the page size.
+- Updated: the client development dependency is current `main`: the webhook endpoint reads at most `maxBodyBytes`
+  and verifies the signature over the raw bytes.
 - Updated: documentation: a guide per topic, deep dives on the content loader and the webhook endpoint, an API
   reference generated from TSDoc with an example for every export, and 8 runnable examples against a mock site;
   CI type-checks every code block of the documentation and runs the examples.

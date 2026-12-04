@@ -43,12 +43,13 @@ The `--apply` run prints the signing secret once. Store it as `EXPONENTIAL_WEBHO
 ## What happens to a request
 
 1. not `POST`: 405;
-2. the body is read (with a current client: at most `maxBodyBytes`, else 413);
+2. the body is read, at most `maxBodyBytes` (1 MiB), else 413;
 3. the timestamp (300 s window) and the HMAC-SHA-256 signature are checked: 401 `missing`, `stale_timestamp` or
    `bad_signature`;
 4. the JSON is parsed: 400 if it is not JSON or has no `data.contentEvent`;
 5. a delivery id this process has handled: 200 `duplicate`;
-6. the event's tags (`c<object>`, `l<node>`, `pl<parent>`, `l<parent>`; `ez-all` for `clear` or an event naming
+6. the event's tags (`c<object>`, `l<node>`, `pl<parent>`, `l<parent>`, `p<parent>`, and `dq` for content changes;
+   `ez-all` for `clear` or an event naming
    nothing; none for `ping`) are prefixed and passed to `invalidate(tags, event)`;
 7. `onEvent`, then 204.
 

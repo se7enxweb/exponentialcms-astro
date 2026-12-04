@@ -29,4 +29,4 @@ It is the client's `createWebhookReceiver()` wrapped as an Astro handler; the an
 | 500 | `invalidate` threw: Exponential retries the delivery later |
 
 Any option of the client's `WebhookReceiverOptions` works (`tagPrefix`, `toleranceSeconds`, `rememberDeliveries`,
-`onEvent`, and `maxBodyBytes` with a current client).
+`onEvent`, `maxBodyBytes`).

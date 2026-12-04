@@ -21,8 +21,11 @@ export const collections = {
 };
 ```
 
-The loader reads the content below a node page by page (cursors), stores each with its node id and its modified time
-as digest, and removes entries that are gone. Pass a `schema` to `defineCollection` to validate the data.
+The loader reads the content below a node page by page (cursors), stores each with its node id and a digest of its
+fields (an entry whose fields did not change is not parsed again; a new URL alias or another selection is a change),
+and removes entries that are gone. A walk that does not reach the end (a repeated or missing cursor, more than
+`maxPages` pages) throws and removes nothing. A content without a location is left out with a warning. Pass a
+`schema` to `defineCollection` to validate the data.
 
 ```ts
 // src/pages/api/revalidate.ts (on-demand rendering)

@@ -41,6 +41,52 @@ export const POST = exponentialWebhookEndpoint({
 
 `cacheTagHeader(results)` gives a page the tags of the answers it was made from, for a CDN that purges by tag.
 
+## Features
+
+- **A content loader** for Astro 5's content layer: the content below a node (children or a subtree, filtered by
+  class, in a language) becomes a collection, read page by page with cursors.
+- **Incremental**: an entry whose fields did not change is not parsed or stored again (digests over every field read).
+- **Safe removal**: entries gone from the CMS are deleted, but only after a complete walk; a failed or suspicious walk
+  throws and deletes nothing.
+- **A webhook endpoint** for on-demand routes: signature check, duplicate deliveries, the cache tags of each event.
+- **A cache-tag header** from the answers a page used.
+- No import of Astro; the client is a peer dependency; ESM and CommonJS, typed.
+
+## Compatibility
+
+| | Supported | Tested in CI |
+|---|---|---|
+| Node.js | 20, 22, 24 | yes |
+| Astro | 5.x content layer | no (stand-ins of the loader context) |
+| `@exponentialcms/client` | 1.x | yes (a pinned commit) |
+| Adapters (Node, Netlify, Vercel, Cloudflare) | for the endpoint | no |
+| Exponential | 6.0 and later, GraphQL API on | contract test against a demo site |
+
+## Documentation
+
+Start at **[docs/README.md](docs/README.md)**, with reading paths for beginners, Astro developers, operations and
+maintainers.
+
+| | |
+|---|---|
+| [Getting started](docs/getting-started.md) | a site from zero |
+| [Content loader](docs/content-loader.md) | every loader behavior |
+| [Webhook endpoint](docs/webhook-endpoint.md) | set-up, answers, recipes |
+| [Configuration](docs/configuration.md) | every option |
+| [API reference](docs/api-reference.md) | generated from the source |
+| [Static, on-demand, edge](docs/rendering-ssr-ssg-edge.md), [Caching](docs/caching.md) | output modes and freshness |
+| [Authentication](docs/authentication.md), [Errors](docs/errors-and-retries.md), [Security](docs/security.md), [Performance](docs/performance.md) | |
+| [Languages](docs/i18n.md), [Testing](docs/testing.md), [Troubleshooting](docs/troubleshooting.md), [FAQ](docs/faq.md) | |
+| [Exponential background](docs/exponential-background.md), [Glossary](docs/glossary.md), [Upgrading](docs/upgrading.md), [Maintainers](docs/maintainers.md) | |
+| [Examples](examples/README.md) | 8 runnable programs |
+
+## Development
+
+```bash
+npm ci
+npm run lint && npm run typecheck && npm test && npm run build && npm run docs:check && npm run examples
+```
+
 ## License
 
 GNU General Public License v2.0 or (at your option) any later version. Copyright (C) Exponential Foundation and 7x.

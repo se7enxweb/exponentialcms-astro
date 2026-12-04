@@ -1,5 +1,7 @@
 # @exponentialcms/astro
 
+[![CI](https://github.com/se7enxweb/exponentialcms-astro/actions/workflows/ci.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-astro/actions/workflows/ci.yml) [![Live integration](https://github.com/se7enxweb/exponentialcms-astro/actions/workflows/live.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-astro/actions/workflows/live.yml)
+
 [Astro](https://astro.build) integration for [Exponential](https://github.com/se7enxweb/exponential): a content loader
 for the content layer (Astro 5), and the endpoint that drops cached pages when content changes.
 

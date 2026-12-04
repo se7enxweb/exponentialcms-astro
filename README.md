@@ -3,7 +3,7 @@
 [Astro](https://astro.build) integration for [Exponential](https://github.com/se7enxweb/exponential): a content loader
 for the content layer (Astro 5), and the endpoint that drops cached pages when content changes.
 
-> Status: 0.1.0, not published yet. Peer: `@exponentialcms/client`.
+> Status: 1.0.0, not published yet. Peer: `@exponentialcms/client`.
 
 ```ts
 // src/content.config.ts

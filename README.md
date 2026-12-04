@@ -1,0 +1,41 @@
+# @exponentialcms/astro
+
+[Astro](https://astro.build) integration for [Exponential](https://github.com/se7enxweb/exponential): a content loader
+for the content layer (Astro 5), and the endpoint that drops cached pages when content changes.
+
+> Status: 0.1.0, not published yet. Peer: `@exponentialcms/client`.
+
+```ts
+// src/content.config.ts
+import { defineCollection } from 'astro:content';
+import { createClient } from '@exponentialcms/client';
+import { exponentialLoader } from '@exponentialcms/astro';
+
+const client = createClient({ url: import.meta.env.EXPONENTIAL_URL, siteaccess: 'site' });
+
+export const collections = {
+  articles: defineCollection({
+    loader: exponentialLoader({ client, parentId: 556, classes: ['ng_article'], depth: 3,
+                                selection: 'name url ... on ng_article { title intro { html } }' }),
+  }),
+};
+```
+
+The loader reads the content below a node page by page (cursors), stores each with its node id and its modified time
+as digest, and removes entries that are gone. Pass a `schema` to `defineCollection` to validate the data.
+
+```ts
+// src/pages/api/revalidate.ts (on-demand rendering)
+import { exponentialWebhookEndpoint } from '@exponentialcms/astro';
+export const prerender = false;
+export const POST = exponentialWebhookEndpoint({
+  secret: import.meta.env.EXPONENTIAL_WEBHOOK_SECRET,
+  invalidate: async (tags) => { await fetch(import.meta.env.BUILD_HOOK_URL, { method: 'POST' }); },   // or a CDN purge by tag
+});
+```
+
+`cacheTagHeader(results)` gives a page the tags of the answers it was made from, for a CDN that purges by tag.
+
+## License
+
+GNU General Public License v2.0 or (at your option) any later version. Copyright (C) Exponential Foundation and 7x.

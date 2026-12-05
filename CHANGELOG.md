@@ -2,6 +2,9 @@
 
 ## 1.0.0 (not released yet)
 
+- Added: `appSecurity(appUrl)`, the `security.allowedDomains` of astro.config for the app's public address. Without
+  it the Node adapter builds every request URL as `http://localhost:<port>`, and Astro's origin check refuses a
+  same-origin POST that carries only `Origin` (no `Sec-Fetch-Site`).
 - Updated: `cacheTagHeader()` follows the CDN's rules through the client's `cdnCacheTagHeaders()`: spaces for Fastly's
   `Surrogate-Key`, a `prefix`, tags that are not plain names left out, and `CacheTagOverflowError` instead of a header
   the CDN reads only in part. The header name argument still works.

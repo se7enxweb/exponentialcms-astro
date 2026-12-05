@@ -40,6 +40,26 @@ const loader = exponentialLoader({ client: cms, parentId: 556, selection: 'name 
 - **Tag responses with `applyCacheTagHeaders()`** when a page may be private: it never tags a private, `no-store`
   or cookie-setting response. `cacheTagHeader()` cannot see the response, so use it for public pages only.
 
+## The app's own address and Astro's origin check
+
+Astro trusts the `Host` header (and `X-Forwarded-Host`, `-Proto`, `-Port` of a proxy) only when it matches
+`security.allowedDomains`. Without it, the Node adapter builds every request URL as `http://localhost:<port>`:
+`Astro.url` never names your site, and Astro's origin check (`security.checkOrigin`, on by default) refuses a POST
+whose `Origin` is your real address unless it also carries `Sec-Fetch-Site: same-origin`. Browsers send that header,
+so forms work; a client that sends only `Origin` gets `403 Cross-site POST form submissions are forbidden` before
+any route runs. `appSecurity()` allows exactly your public address and nothing else:
+
+```ts
+import { appSecurity } from '@exponentialcms/astro';
+
+// astro.config.mjs: defineConfig({ security: appSecurity(process.env.APP_URL), ... })
+const security = appSecurity('https://www.example.com');
+console.log(security); // { allowedDomains: [{ protocol: 'https', hostname: 'www.example.com', port: '443' }] }
+```
+
+Astro writes these settings into the build, so `APP_URL` must be set when `npm run build` runs. A POST from another
+origin is still refused; never turn `checkOrigin` off to make a client pass.
+
 ## Reporting
 
 Report vulnerabilities privately to the maintainers (info@se7enx.com), not in a public issue.

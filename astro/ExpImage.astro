@@ -1,0 +1,16 @@
+---
+/**
+ * ExpImage: an <img> of one image alias of an Exponential image field, with width, height, a srcset of other
+ * aliases by width, loading="lazy" (unless `loading="eager"`) and decoding="async". Renders nothing when the alias
+ * was not asked for or its address is not safe. Built on `expImageAttributes()` (imageAttributes() of
+ * @exponentialcms/client).
+ *
+ * Props: image, alias, srcSetAliases, sizes, alt (fallback), loading, class.
+ *
+ *   <ExpImage image={node.image} alias="i1200" srcSetAliases={['i480', 'i1200']} sizes="100vw" />
+ */
+import { expImageAttributes } from '@exponentialcms/astro/components';
+
+const attributes = expImageAttributes(Astro.props);
+---
+{attributes && <img {...attributes} />}

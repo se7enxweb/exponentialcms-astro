@@ -1,0 +1,19 @@
+---
+/**
+ * RichText: a rich text field (`ezxmltext`) of Exponential as HTML. The XML is parsed and rendered by
+ * `richTextHtml()` (`toHtml()` of @exponentialcms/richtext): every text and attribute is escaped, link addresses
+ * keep a safe scheme only, links into the site take their address from `links` or `resolveLink`. Only the HTML your
+ * own `renderEmbed` / `renderCustom` return goes in as it is: escape what you put in it (`escapeHtml`).
+ *
+ * Props: xml | document, links, resolveLink, renderEmbed, renderCustom, headingOffset, and `as` (div, article,
+ * section, main or aside: a wrapping element; default none) with `class`.
+ *
+ *   <RichText xml={node.body.xml} links={node.body.links} headingOffset={1} as="article" class="prose" />
+ */
+import { richTextHtml } from '@exponentialcms/astro/components';
+
+const { as, class: className, ...props } = Astro.props;
+const html = richTextHtml(props);
+const Wrapper = ['div', 'article', 'section', 'main', 'aside'].includes(as) ? as : null;
+---
+{Wrapper ? <Wrapper class={className}><Fragment set:html={html} /></Wrapper> : <Fragment set:html={html} />}

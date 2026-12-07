@@ -1,4 +1,4 @@
-// Writes docs/api-reference.md from the TSDoc comments of every export of src/index.ts, with the TypeScript compiler
+// Writes docs/api-reference.md from the TSDoc comments of every export of src/index.ts and src/components.ts (the entry points), with the TypeScript compiler
 // that is already a development dependency (no generator to install).
 //
 //   node scripts/api-docs.mjs           write docs/api-reference.md
@@ -13,11 +13,15 @@ import ts from 'typescript';
 
 const root = process.cwd();
 const check = process.argv.includes('--check');
-const entry = resolve(root, 'src/index.ts');
+// every entry point of package.json "exports" that is built from src/: the import path and its source
+const ENTRIES = [
+  { path: '', file: resolve(root, 'src/index.ts') },
+  { path: '/components', file: resolve(root, 'src/components.ts') },
+];
 const out = resolve(root, 'docs/api-reference.md');
 const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
 
-const program = ts.createProgram([entry], {
+const program = ts.createProgram(ENTRIES.map((e) => e.file), {
   target: ts.ScriptTarget.ES2022,
   module: ts.ModuleKind.NodeNext,
   moduleResolution: ts.ModuleResolutionKind.NodeNext,
@@ -27,10 +31,13 @@ const program = ts.createProgram([entry], {
   types: ['node'],
 });
 const checker = program.getTypeChecker();
-const source = program.getSourceFile(entry);
-if (!source) throw new Error(`cannot read ${entry}`);
-const moduleSymbol = checker.getSymbolAtLocation(source);
-if (!moduleSymbol) throw new Error('src/index.ts exports nothing');
+const modules = ENTRIES.map((e) => {
+  const source = program.getSourceFile(e.file);
+  if (!source) throw new Error(`cannot read ${e.file}`);
+  const symbol = checker.getSymbolAtLocation(source);
+  if (!symbol) throw new Error(`${relative(root, e.file)} exports nothing`);
+  return { ...e, symbol };
+});
 
 const problems = [];
 
@@ -125,7 +132,8 @@ function cell(value) {
 
 const groups = new Map();
 const entries = [];
-for (const exported of checker.getExportsOfModule(moduleSymbol)) {
+const importPaths = new Map();
+for (const { path, symbol: moduleSymbol } of modules) for (const exported of checker.getExportsOfModule(moduleSymbol)) {
   const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
   const decl = symbol.declarations?.[0];
   if (!decl) continue;
@@ -141,6 +149,7 @@ for (const exported of checker.getExportsOfModule(moduleSymbol)) {
     // an unquoted @word inside an example starts a new tag and cuts the example: its fence is then never closed
     if (((example.match(/```/g) ?? []).length) % 2 !== 0) problems.push(`${name} (${file}): an @example whose code fence is not closed (an unquoted @ in it starts a new TSDoc tag)`);
   }
+  importPaths.set(file, `${pkg.name}${path}`);
   const item = { name, file, kind: kindOf(decl), decl, doc, tags, examples };
   entries.push(item);
   if (!groups.has(file)) groups.set(file, []);
@@ -168,6 +177,8 @@ function anchor(name) {
 
 for (const [file, items] of groups) {
   lines.push(`## \`${file}\``);
+  lines.push('');
+  lines.push(`Import from \`${importPaths.get(file)}\`.`);
   lines.push('');
   for (const item of items) {
     lines.push(`### ${item.name}`);

@@ -1,11 +1,12 @@
 {
   "name": "@exponentialcms/astro",
   "version": "1.0.0",
-  "description": "Astro integration for the Exponential CMS: a content loader for the content layer, and the webhook endpoint that drops cached pages on content changes.",
+  "description": "Astro integration for the Exponential CMS: a content loader for the content layer, the webhook endpoint that drops cached pages on content changes, and RichText and ExpImage components.",
   "keywords": [
     "exponential",
     "exponential-cms",
     "astro",
+    "astro-component",
     "content-loader",
     "headless",
     "typescript"
@@ -33,10 +34,54 @@
         "default": "./dist/cjs/index.js"
       }
     },
+    "./components": {
+      "import": {
+        "types": "./dist/esm/components.d.ts",
+        "default": "./dist/esm/components.js"
+      },
+      "require": {
+        "types": "./dist/cjs/components.d.ts",
+        "default": "./dist/cjs/components.js"
+      }
+    },
+    "./RichText.astro": {
+      "import": {
+        "types": "./astro/RichText.d.ts",
+        "default": "./astro/RichText.astro"
+      },
+      "require": {
+        "types": "./astro/require.d.cts",
+        "default": "./astro/require.cjs"
+      }
+    },
+    "./ExpImage.astro": {
+      "import": {
+        "types": "./astro/ExpImage.d.ts",
+        "default": "./astro/ExpImage.astro"
+      },
+      "require": {
+        "types": "./astro/require.d.cts",
+        "default": "./astro/require.cjs"
+      }
+    },
     "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "components": [
+        "dist/esm/components.d.ts"
+      ],
+      "RichText.astro": [
+        "astro/RichText.d.ts"
+      ],
+      "ExpImage.astro": [
+        "astro/ExpImage.d.ts"
+      ]
+    }
   },
   "files": [
     "dist",
+    "astro",
     "src",
     "README.md",
     "CHANGELOG.md",
@@ -62,16 +107,26 @@
     "examples": "node scripts/clean.mjs build-examples && tsc -p tsconfig.examples.json && node scripts/run-examples.mjs"
   },
   "peerDependencies": {
-    "@exponentialcms/client": "^1.0.0"
+    "@exponentialcms/client": "^1.0.0",
+    "@exponentialcms/richtext": "^1.0.0",
+    "astro": ">=5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@exponentialcms/richtext": {
+      "optional": true
+    }
   },
   "publishConfig": {
     "access": "public",
     "provenance": true
   },
   "devDependencies": {
+    "@astrojs/compiler": "2.13.1",
     "@eslint/js": "10.0.1",
     "@exponentialcms/client": "github:se7enxweb/exponentialcms-client#4e4501f26194c7c532eab38eff6f9b0143deeaa6",
+    "@exponentialcms/richtext": "github:se7enxweb/exponentialcms-richtext#9b002f45ecdb6d4340e08b15c1250a5f81516e12",
     "@types/node": "20.19.43",
+    "astro": "5.18.2",
     "eslint": "10.16.0",
     "typescript": "5.9.3",
     "typescript-eslint": "8.74.0"

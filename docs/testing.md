@@ -24,6 +24,7 @@ await exponentialLoader({ client, parentId: 2, selection: 'name' }).load(context
 | `mockSite()` | [`examples/_mock/site.ts`](../examples/_mock/site.ts) | an Exponential site: a fetch that answers by operation name |
 | `fakeAstro()` | [`examples/_mock/astro.ts`](../examples/_mock/astro.ts) | Astro's loader context: a store with digests, a logger, `parseData`, `generateDigest` |
 | `childrenPage()`, `articles()` | the same file | answers of the loader's query, with cursors |
+| Astro's container API | `astro/container` (Astro's own) | rendering `RichText.astro` / `ExpImage.astro` to a string, as `test/components.test.ts` does |
 
 Copy them into your tests; they are part of the examples, not of the package. The loader's query is named
 `ExponentialAstroLoader`, so a mock answers it by that name.

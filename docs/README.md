@@ -32,6 +32,7 @@ export const collections = {
 | [configuration.md](configuration.md) | every option, with type, default and example |
 | [content-loader.md](content-loader.md) | the loader in depth: query, entries, digests, removal, failures, limits |
 | [webhook-endpoint.md](webhook-endpoint.md) | the endpoint in depth: set-up, checks, answers, recipes |
+| [components.md](components.md) | `RichText.astro` and `ExpImage.astro`: rich text and image fields in a page |
 | [caching.md](caching.md) | the caches of an Astro site, CDN tags, what purges what |
 | [rendering-ssr-ssg-edge.md](rendering-ssr-ssg-edge.md) | static, on-demand, hybrid, adapters, edge |
 | [authentication.md](authentication.md) | credentials of the loader and the endpoint |

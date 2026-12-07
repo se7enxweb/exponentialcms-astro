@@ -41,7 +41,7 @@ Pin commits for reproducible builds: `github:se7enxweb/exponentialcms-astro#<com
 | | Supported | Tested in CI | Notes |
 |---|---|---|---|
 | Node.js | 20, 22, 24 | yes, every push | Astro 5 itself needs Node 18.17.1+ or 20.3+ |
-| Astro | 5.x (the content layer) | no: the examples use stand-ins of the loader context | the loader is an object loader; Astro 4's legacy collections do not use loaders |
+| Astro | 5.x and later (the content layer, the components) | the components yes (compiled with `@astrojs/compiler`, rendered with Astro 5.18's container API); the loader no: the examples use stand-ins of the loader context | the loader is an object loader; Astro 4's legacy collections do not use loaders |
 | `@exponentialcms/client` | 1.x | yes (a pinned commit) | the webhook body limit (`maxBodyBytes`) and raw-byte signature checks need a client from after 2026-12-04 |
 | Deno, Bun | current | no | the package is plain JavaScript over the client |
 | Adapters (Node, Netlify, Vercel, Cloudflare) | current | no | only the webhook endpoint runs at request time; it uses Web `Request`/`Response` only |

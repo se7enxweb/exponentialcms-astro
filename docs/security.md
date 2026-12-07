@@ -25,6 +25,8 @@ const loader = exponentialLoader({ client: cms, parentId: 556, selection: 'name 
 | forged or replayed webhooks | the client's receiver: HMAC-SHA-256 in constant time, 300 s timestamp window |
 | a webhook retried by the CMS | duplicate deliveries answered 200 without running `invalidate` (per process) |
 | a huge webhook body | 413 above `maxBodyBytes`; the signature is checked over the raw bytes |
+| markup or script in a rich text field | `RichText.astro` escapes every text and attribute (`toHtml()` of `@exponentialcms/richtext`); only your own `renderEmbed` / `renderCustom` HTML is inserted as it is: escape it with `escapeHtml` |
+| a `javascript:` or `data:` address in content | rich text links keep a safe scheme only; `ExpImage.astro` renders no image for an unsafe address |
 
 ## Your part
 

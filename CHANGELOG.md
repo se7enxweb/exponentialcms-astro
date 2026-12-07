@@ -5,6 +5,19 @@
 The first release on npm. The GitHub tag v1.0.0 marks an earlier state of this work and was never published
 to npm; everything since the start of the package is listed here.
 
+- Added: `RichText.astro` and `ExpImage.astro` (`@exponentialcms/astro/RichText.astro`,
+  `@exponentialcms/astro/ExpImage.astro`), the Astro counterparts of `RichText` and `ExpImage` of the React and Vue
+  packages: a rich text field rendered by `toHtml()` of `@exponentialcms/richtext` (every text and attribute escaped,
+  safe link addresses only, `links` and `resolveLink` for links into the site, `headingOffset`, an optional wrapping
+  element), and an `<img>` of an image alias with width, height, `srcset`/`sizes`, `loading="lazy"` and
+  `decoding="async"`. Unit tests compile both with `@astrojs/compiler` and render them with Astro's container API.
+- Added: `@exponentialcms/astro/components` with `richTextHtml()` and `expImageAttributes()`, what the two components
+  render, as functions; `docs/components.md` and example 09.
+- Updated: peer dependencies: `astro` 5 or later, and `@exponentialcms/richtext` ^1.0.0 (optional, only for the
+  components).
+- Updated: the README follows the SDK's README standard (install, quick start, API reference, configuration, errors,
+  runtime compatibility with what CI really tests, security, related packages); the API reference covers both entry
+  points.
 - Updated: The license expression is `MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later`, in that order everywhere.
   LICENSING.md explains the choice, the texts are in the root (LICENSE-*) and in LICENSES/ with REUSE.toml, so
   GitHub and npm both detect the licenses.

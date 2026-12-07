@@ -20,6 +20,7 @@ npm ci && npm run build && npm run examples
 | 06 | [webhook-endpoint](06-webhook-endpoint/) | `exponentialWebhookEndpoint`: 204, duplicate, 401, 405 |
 | 07 | [cache-tag-header](07-cache-tag-header/) | `cacheTagHeader` |
 | 08 | [static-rebuild](08-static-rebuild/) | a build hook from the endpoint, filtered by class |
+| 09 | [rich-text-and-images](09-rich-text-and-images/) | `richTextHtml`, `expImageAttributes`: what `RichText.astro` and `ExpImage.astro` render |
 
 Run one: `npm run examples -- 04`. Astro calls `load()` itself in a real site; the examples call it with the
 stand-in context so they run without Astro.

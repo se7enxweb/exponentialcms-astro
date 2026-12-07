@@ -125,6 +125,11 @@ cacheTagHeader([page], { cdn: 'fastly', prefix: 'blog-' }); // { 'Surrogate-Key'
 
 It returns `tagged`, `private`, `skipped` or `overflow`.
 
+## `RichText.astro` and `ExpImage.astro`
+
+The props of the two components (and of `richTextHtml()` and `expImageAttributes()` of
+`@exponentialcms/astro/components`) are listed with types and defaults in [components.md](components.md).
+
 ## Environment variables
 
 The package reads none itself. The documents use these names; pass them in explicitly (`import.meta.env.X`):

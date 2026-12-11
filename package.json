@@ -1,6 +1,6 @@
 {
   "name": "@exponentialcms/astro",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Astro integration for the Exponential CMS: a content loader for the content layer, the webhook endpoint that drops cached pages on content changes, and RichText and ExpImage components.",
   "keywords": [
     "exponential",

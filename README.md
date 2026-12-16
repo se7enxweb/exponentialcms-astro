@@ -12,9 +12,6 @@ content changes, cache-tag headers for your CDN, and two components, `RichText.a
 
 ## Install
 
-> Not on npm yet: until the first release, install from GitHub with
-> `npm i github:se7enxweb/exponentialcms-astro` (see [installation](docs/installation.md)).
-
 ```bash
 npm i @exponentialcms/astro @exponentialcms/client @exponentialcms/richtext
 ```
